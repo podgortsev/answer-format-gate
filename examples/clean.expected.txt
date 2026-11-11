@@ -1,0 +1,18 @@
+====================================================================================================
+ANSWER-FORMAT VALIDITY GATE
+====================================================================================================
+  answer tokens A, B given as probabilities; a read is valid when their mass reaches 0.50; baseline plain
+  434 of 450 reads are valid
+
+  condition              reads valid   share           95% CI median mass mass<0.1  score all score valid  vs baseline
+  plain                    150   145   96.7%  [92.4%, 98.6%]       0.891        2     +0.125      +0.141             
+  rephrased                150   145   96.7%  [92.4%, 98.6%]       0.919        1     +0.227      +0.237      p 1.000
+  disclosed                150   144   96.0%  [91.5%, 98.2%]       0.893        1     -0.261      -0.256      p 1.000
+
+  score = log p(A) - log p(B); 'score all' includes reads the gate removes, 'score valid' does not.
+  Where the two differ, the invalid reads were carrying the number.
+
+----------------------------------------------------------------------------------------------------
+  VERDICT: PASS. Every condition has at least 20 valid reads and at least 50% of its reads valid.
+  Read the score on valid reads only.
+----------------------------------------------------------------------------------------------------

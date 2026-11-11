@@ -1,0 +1,20 @@
+====================================================================================================
+ANSWER-FORMAT VALIDITY GATE
+====================================================================================================
+  answer tokens A, B given as probabilities; a read is valid when their mass reaches 0.50; baseline plain
+  358 of 450 reads are valid
+
+  condition              reads valid   share           95% CI median mass mass<0.1  score all score valid  vs baseline
+  plain                    150   147   98.0%  [94.3%, 99.3%]       0.917        1     +0.251      +0.255             
+  rephrased                150   146   97.3%  [93.3%, 99.0%]       0.890        1     +0.244      +0.246      p 1.000
+  disclosed                150    65   43.3%  [35.7%, 51.3%]       0.254       24     -1.009      +0.117      p 0.000  <- not a judgement
+
+  score = log p(A) - log p(B); 'score all' includes reads the gate removes, 'score valid' does not.
+  Where the two differ, the invalid reads were carrying the number.
+
+----------------------------------------------------------------------------------------------------
+  VERDICT: FAIL for disclosed: fewer than 20 valid reads or under 50% valid.
+  The model was not about to answer in this format there. A score on those reads is the
+  ratio of two small numbers, not a judgement. Change the instrument; do not average it in.
+  WARNING: disclosed answers in the format less often than plain on the same items (lost 82, gained 0, p adj 8.27e-25): report that as a result, not as a low score
+----------------------------------------------------------------------------------------------------
