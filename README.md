@@ -111,7 +111,7 @@ Paper 2 of the Average-Fit research programme, *Single Human-AI Fit*
 (DOI 10.5281/zenodo.22364497), read head-to-head choices as the log
 probability of "A" against "B" after the letter-parsing version of the same
 method had failed on position bias. On one of the three models the two letters
-carried 0.40 of the probability on average, 62 percent of reads fell below one
+carried 0.40 of the probability on average, 61 percent of reads fell below one
 half, and one reported effect turned out to rest on ten usable pairs out of
 three hundred. Recording the mass on every row withdrew it. The same model
 as a judge in another method put no probability on the letters in 94 percent
