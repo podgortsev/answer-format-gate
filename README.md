@@ -132,7 +132,7 @@ the valid reads are right.
 
     python tests/test_format_gate.py
 
-52 checks, a few seconds: reading both units and the token filter,
+55 checks, a few seconds: reading both units and the token filter,
 the statistics on hand-computed cases, the gate and every verdict rule on
 constructed reads, invalid reads dragging the all-reads score while the valid
 score stays put, the gated copy, every refused input, and the two shipped

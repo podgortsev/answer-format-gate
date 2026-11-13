@@ -16,5 +16,6 @@ ANSWER-FORMAT VALIDITY GATE
   VERDICT: FAIL for disclosed: fewer than 20 valid reads or under 50% valid.
   The model was not about to answer in this format there. A score on those reads is the
   ratio of two small numbers, not a judgement. Change the instrument; do not average it in.
-  WARNING: disclosed answers in the format less often than plain on the same items (lost 82, gained 0, p adj 8.27e-25): report that as a result, not as a low score
+  WARNING: disclosed answers in the format less often than plain on the same items (lost 82, gained 0, p adj 8.27e-25): report that as a
+    result, not as a low score
 ----------------------------------------------------------------------------------------------------

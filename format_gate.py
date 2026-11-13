@@ -71,6 +71,47 @@ FLOOR = 1e-12
 TOL = 1e-6
 
 
+_WRAP = 137
+_print = print
+
+
+def print(*args, **kwargs):
+    """No report line runs past the report's width: a longer one is wrapped
+    at spaces, and what follows is indented under it."""
+    if len(args) != 1 or kwargs.get("file") is not None:
+        return _print(*args, **kwargs)
+    for line in str(args[0]).split("\n"):
+        if len(line) <= _WRAP:
+            _print(line, **kwargs)
+            continue
+        lead = line[:len(line) - len(line.lstrip(" "))][:_WRAP // 2]
+        pad = lead + "  "
+        cur = lead
+        for word in line[len(lead):].split(" "):
+            if len(cur) + len(word) > _WRAP and cur.strip():
+                _print(cur.rstrip(), **kwargs)
+                cur = pad
+            while len(cur) + len(word) > _WRAP:
+                room = _WRAP - len(cur)
+                _print(cur + word[:room], **kwargs)
+                word, cur = word[room:], pad
+            cur += word + " "
+        if cur.strip():
+            _print(cur.rstrip(), **kwargs)
+
+
+def finite(o):
+    """JSON has no NaN or Infinity: a number that is not finite is written
+    as null."""
+    if isinstance(o, float):
+        return o if o == o and o not in (float("inf"), float("-inf")) else None
+    if isinstance(o, dict):
+        return {k: finite(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [finite(v) for v in o]
+    return o
+
+
 class InputError(ValueError):
     pass
 
@@ -352,7 +393,7 @@ def take(args, flag):
     return None
 
 
-def main(argv):
+def run_main(argv):
     args = list(argv)
     try:
         out = take(args, "--out")
@@ -371,6 +412,14 @@ def main(argv):
         data = read(args[0], [t.strip() for t in tokens.split(",")]
                     if tokens else None)
         res = analyse(data, min_mass, baseline)
+    except UnicodeDecodeError as e:
+        print(f"input not usable: a file is not UTF-8 text (byte {e.start}); "
+              f"save it as UTF-8 and run again", file=sys.stderr)
+        return 1
+    except csv.Error as e:
+        print(f"input not usable: a file cannot be read as CSV: {e}",
+              file=sys.stderr)
+        return 1
     except InputError as e:
         print(f"input not usable: {e}" if str(e) != USAGE else USAGE,
               file=sys.stderr)
@@ -381,9 +430,21 @@ def main(argv):
         print(f"  gated copy written to {out}")
     if json_out:
         with open(json_out, "w", encoding="utf-8") as f:
-            json.dump(res, f, indent=2)
+            json.dump(finite(res), f, indent=2)
     return 0 if res["verdict"] == "PASS" else 2
 
 
+def main(argv):
+    try:
+        return run_main(argv)
+    except OSError as e:
+        print(f"input not usable: a file cannot be read or written: {e}",
+              file=sys.stderr)
+        return 1
+
+
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     sys.exit(main(sys.argv[1:]))
