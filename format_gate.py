@@ -112,6 +112,25 @@ def finite(o):
     return o
 
 
+csv.field_size_limit(2 ** 31 - 1)     # a long field is data, not an error
+
+
+class Rows(csv.DictReader):
+    """csv.DictReader that refuses what it would otherwise hide: a quote
+    that never closes, and a row with more fields than the header, whose
+    extra fields it would drop."""
+
+    def __init__(self, f):
+        super().__init__(f, strict=True)
+
+    def __next__(self):
+        row = super().__next__()
+        if None in row:
+            raise csv.Error(f"line {self.line_num} has more fields than "
+                            f"the header")
+        return row
+
+
 class InputError(ValueError):
     pass
 
@@ -122,7 +141,7 @@ def read(path, tokens=None):
     except OSError as e:
         raise InputError(f"cannot open {path}: {e}")
     with f:
-        rd = csv.DictReader(f)
+        rd = Rows(f)
         cols = rd.fieldnames or []
         if "item" not in cols:
             raise InputError("missing column: item")

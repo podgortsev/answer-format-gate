@@ -128,11 +128,17 @@ the tokenisation before trusting a low mass. It does not test position bias,
 which is the previous tool in this series, and it says nothing about whether
 the valid reads are right.
 
+Files are read strictly. A file has to be UTF-8, with or without a byte order
+mark. A quote that never closes, or a row with more fields than the header,
+stops the run with exit code 1 and the line number: neither is read around.
+A row with fewer fields than the header is read with its missing fields
+empty. A field may be of any length.
+
 ## Tests
 
     python tests/test_format_gate.py
 
-55 checks, a few seconds: reading both units and the token filter,
+58 checks, a few seconds: reading both units and the token filter,
 the statistics on hand-computed cases, the gate and every verdict rule on
 constructed reads, invalid reads dragging the all-reads score while the valid
 score stays put, the gated copy, every refused input, and the two shipped
