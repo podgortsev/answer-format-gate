@@ -25,6 +25,11 @@ import format_gate as FG      # noqa: E402
 PASS, FAIL = [], []
 
 
+def read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def ok(name, cond, detail=""):
     (PASS if cond else FAIL).append(name)
     print(f"  [{'ok  ' if cond else 'FAIL'}] {name}"
@@ -251,7 +256,7 @@ ok("--baseline not in the file: exit 1",
 jp = tmp("report.json")
 quiet_main([good, "--json", jp])
 ok("--json writes the verdict",
-   json.load(open(jp, encoding="utf-8"))["verdict"] == "PASS")
+   read_json(jp)["verdict"] == "PASS")
 bom = tmp("bom.csv")
 with open(bom, "w", newline="", encoding="utf-8-sig") as f:
     w = csv.writer(f)
@@ -287,6 +292,13 @@ print()
 print("=" * 70)
 print("KNOWN ANSWERS AND EDGES, added after mutation testing")
 print("=" * 70)
+import format_gate as _M   # noqa: E402
+ok("the median of one value is that value; of an even count, the middle "
+   "two averaged",
+   _M.median([3.0]) == 3.0 and _M.median([1, 2, 3, 10]) == 2.5
+   and _M.median([5, 1, 9]) == 5)
+ok("McNemar with 2 against 2 discordant pairs is capped at 1",
+   _M.mcnemar_exact_p(2, 2) == 1.0 and _M.mcnemar_exact_p(8, 2) == 0.109375)
 import re as _re            # noqa: E402
 import subprocess as _sp2   # noqa: E402
 
@@ -302,6 +314,19 @@ for _flag in _flags:
         _bad_flags.append(_flag)
 ok(f"each of the {len(_flags)} options, given last with no value, ends in "
    f"exit 0, 1 or 2 and no traceback", not _bad_flags, " ".join(_bad_flags))
+_pu = _sp2.run([sys.executable, _tool2], stdout=_sp2.PIPE, stderr=_sp2.PIPE)
+ok("with no arguments: the usage line, exit 1, nothing on standard output",
+   _pu.returncode == 1 and _pu.stderr.decode().lower().startswith("usage")
+   and not _pu.stdout.strip())
+_miss = [a + ".missing" if os.path.isfile(a) else a for a in [os.path.join(_root2, "examples", "clean.csv")]]
+if _miss != [os.path.join(_root2, "examples", "clean.csv")]:
+    _pm = _sp2.run([sys.executable, _tool2] + _miss, stdout=_sp2.PIPE,
+                   stderr=_sp2.PIPE)
+    ok("a file that is not there: 'input not usable', exit 1, no usage "
+       "line in its place",
+       _pm.returncode == 1
+       and _pm.stderr.decode().startswith("input not usable")
+       and b"Traceback" not in _pm.stderr)
 
 # ==========================================================================
 print()
