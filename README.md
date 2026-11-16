@@ -13,7 +13,9 @@ on the valid ones.
 
 ## Run it
 
-Python 3.8 or later (the tool uses math.comb), tested on 3.11, nothing to install:
+Python 3.11, nothing to install. The code keeps to the language and the
+standard library of Python 3.8 and is checked against that grammar, but 3.11
+is the version it has been run on:
 
     git clone https://github.com/podgortsev/answer-format-gate
     cd answer-format-gate
@@ -138,7 +140,7 @@ empty. A field may be of any length.
 
     python tests/test_format_gate.py
 
-64 checks, a few seconds: reading both units and the token filter,
+65 checks, a few seconds: reading both units and the token filter,
 the statistics on hand-computed cases, the gate and every verdict rule on
 constructed reads, invalid reads dragging the all-reads score while the valid
 score stays put, the gated copy, every refused input, and the two shipped
